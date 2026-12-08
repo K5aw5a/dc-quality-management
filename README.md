@@ -98,6 +98,11 @@ $env:USER_PASSWORD = "a-long-password"; npm.cmd run create-user -- jane.doe
 ```
 Add `--admin` to make them an admin. To let the whole team use one copy, run it on a server (see `deploy/`).
 
+**Forgot a password?** Passwords can't be read back, only replaced. In PowerShell, in the app folder, `npm.cmd run reset-password` lists the accounts. Then this sets a new password and signs that account out everywhere:
+```powershell
+$env:USER_PASSWORD = "new-password-10-chars"; npm.cmd run reset-password -- your.username
+```
+
 If PowerShell refuses `npm` ("running scripts is disabled"), use `npm.cmd` as shown. `start.cmd` doesn't need PowerShell at all.
 
 ### Settings
