@@ -43,3 +43,15 @@ test('migrations are idempotent', () => {
   const v = db.prepare('PRAGMA user_version').get().user_version;
   assert.ok(v >= 1);
 });
+
+test('a forgotten password can be replaced; old sessions are signed out', () => {
+  const db = openDb(':memory:');
+  auth.createUser(db, 'kim', 'first-password-1');
+  const { token } = auth.login(db, 'kim', 'first-password-1');
+  assert.equal(auth.setPassword(db, 'KIM', 'second-password-2'), 'kim');
+  assert.equal(auth.sessionUser(db, token), null);
+  assert.equal(auth.login(db, 'kim', 'first-password-1'), null);
+  assert.ok(auth.login(db, 'kim', 'second-password-2'));
+  assert.throws(() => auth.setPassword(db, 'kim', 'short'), /at least 10/);
+  assert.throws(() => auth.setPassword(db, 'nobody', 'long-enough-pw'), /no user/);
+});

@@ -31,6 +31,16 @@ function createUser(db, username, password, role = 'member') {
   return Number(info.lastInsertRowid);
 }
 
+// Replace a user's password (e.g. forgotten) and sign out all their sessions.
+function setPassword(db, username, password) {
+  if (String(password || '').length < 10) throw new Error('password must be at least 10 characters');
+  const user = db.prepare('SELECT id, username FROM users WHERE username = ?').get(String(username || '').trim());
+  if (!user) throw new Error(`no user called "${username}"`);
+  db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(hashPassword(password), user.id);
+  db.prepare('DELETE FROM sessions WHERE user_id = ?').run(user.id);
+  return user.username;
+}
+
 // Username lookup is case-insensitive (COLLATE NOCASE). A password check runs
 // even for unknown users so response time doesn't reveal which usernames exist.
 function login(db, username, password) {
@@ -94,6 +104,6 @@ class LoginLimiter {
 }
 
 module.exports = {
-  COOKIE, hashPassword, verifyPassword, createUser, login, logout,
+  COOKIE, hashPassword, verifyPassword, createUser, setPassword, login, logout,
   sessionUser, parseCookies, sessionCookie, LoginLimiter,
 };
