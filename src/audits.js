@@ -42,9 +42,10 @@ function normalise(input) {
     })).filter((x) => x.name),
     findings: arr(a.findings, 500).map((f) => ({ area: str(f.area, 40), finding: str(f.finding), type: status(f.type) })).filter((f) => f.finding),
     actions: arr(a.actions, 1000).map((x) => ({
-      ref: str(x.ref, 40), action: str(x.action), area: str(x.area, 40), owner: str(x.owner, 200),
-      due: date(x.due), status: status(x.status),
+      ref: str(x.ref, 40), action: str(x.action), area: str(x.area ?? '', 40), owner: str(x.owner, 200),
+      due: date(x.due), priority: str(x.priority, 40), status: status(x.status),
     })).filter((x) => x.action),
+    actionsNote: str(a.actionsNote, 1000),
   }));
   if (!audits.length) throw new HttpError(400, 'the audit record has no audits');
   const c = input.context && typeof input.context === 'object' ? input.context : {};

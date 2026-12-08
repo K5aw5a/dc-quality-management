@@ -33,6 +33,10 @@ function auditSection(au) {
   const count = (t) => au.areas.filter((a) => a.status?.[1] === t).length;
   const stat = (n, label, tone) => el('div', { class: `kpi tone-${tone}` }, el('p', { class: 'value', text: n }), el('p', { class: 'label', text: label }));
   const open = au.actions.filter((x) => x.status?.[1] !== 'ok').length;
+  const isLate = (x) => x.due && x.due < today() && x.status?.[1] !== 'ok';
+  const late = au.actions.filter(isLate).length;
+  const dueCell = (x) => (!x.due ? '' : !isLate(x) ? fmtDate(x.due)
+    : el('span', {}, el('span', { class: 'late', text: fmtDate(x.due) }), ' ', badge(`${-daysFrom(x.due)} d late`, 'bad')));
   return el('section', { class: 'audit', id: au.id },
     el('div', { class: 'audit-head' },
       el('div', {}, el('h2', { text: `${au.title}${au.kind ? `: ${au.kind}` : ''}` }), el('p', { class: 'muted', text: au.date ? fmtLong(au.date) : 'Date to be confirmed' })),
@@ -41,7 +45,8 @@ function auditSection(au) {
       stat(count('ok'), 'areas ready', 'ok'), stat(count('warn'), 'areas partial', count('warn') ? 'warn' : 'ok'),
       stat(count('bad'), 'areas with a gap', count('bad') ? 'bad' : 'ok'), stat(count('info') + count('none'), 'to prepare / not started / N/A', 'muted'),
       au.prep.length ? stat(`${au.prep.filter((p) => p.done).length}/${au.prep.length}`, 'prep items done', 'muted') : null,
-      au.actions.length ? stat(open, 'open actions', open ? 'warn' : 'ok') : null) : null,
+      au.actions.length ? stat(open, 'open actions', open ? 'warn' : 'ok') : null,
+      au.actions.length ? stat(late, 'actions overdue', late ? 'bad' : 'ok') : null) : null,
     au.prep.length ? el('div', { class: 'panel prep-list' }, el('h2', { text: 'Before the audit' }),
       el('ul', {}, au.prep.map((p) => el('li', {}, el('span', { class: `box${p.done ? ' done' : ''}`, 'aria-label': p.done ? 'done' : 'to do' }),
         el('span', {}, fillText(p.text), p.area ? el('a', { class: 'area-ref', href: `#/audits/${au.id}/${p.area}`, text: ` area ${p.area}` }) : ''))))) : null,
@@ -50,10 +55,11 @@ function auditSection(au) {
     au.findings.length
       ? table(['Area', 'Finding', 'Type'], au.findings.map((f) => ({ cells: [f.area, fillText(f.finding), auditPill(f.type)] })))
       : el('p', { class: 'empty', text: 'Recorded after the audit.' }),
-    el('h2', { class: 'section', text: `Action list${au.actions.length ? ` (${open} open)` : ''}` }),
+    el('h2', { class: 'section', text: `Action list${au.actions.length ? ` (${open} open${late ? `, ${late} overdue` : ''})` : ''}` }),
+    au.actionsNote ? el('p', { class: 'muted', text: au.actionsNote }) : null,
     au.actions.length
-      ? table(['Ref', 'Action', 'Area', 'Owner', 'Due', 'Status'], au.actions.map((x) => ({
-        cells: [x.ref, fillText(x.action), x.area, fillText(x.owner), x.due ? fmtDate(x.due) : '', auditPill(x.status)],
+      ? table(['Ref', 'Action', 'Area', 'Owner', 'Due', 'Priority', 'Status'], au.actions.map((x) => ({
+        cells: [x.ref, fillText(x.action), x.area ? el('a', { href: `#/audits/${au.id}/${x.area}`, text: `area ${x.area}` }) : '', fillText(x.owner), dueCell(x), x.priority || '', auditPill(x.status)],
       })))
       : el('p', { class: 'empty', text: 'Added when the action list from the audit report is shared.' }));
 }

@@ -329,3 +329,4 @@ label.inline { display: inline-flex !important; gap: 6px; align-items: center; }
 :root[data-theme="dark"] .fill { background: #3a3010; color: #ffd76a; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .fill { background: #3a3010; color: #ffd76a; } }
 @media (max-width: 600px) { .audit-meta { text-align: left; } .area-top { flex-direction: column; } }
+.late { color: var(--bad); font-weight: 600; }

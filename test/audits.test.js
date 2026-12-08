@@ -48,13 +48,14 @@ test('uploading audit-record.json loads it; each upload is a new version', async
   assert.equal(a.record.audits[0].areas[1].gaps[0][1], '{owner}');
 
   const withActions = record();
-  withActions.audits[0].actions = [{ ref: 'A1', action: 'Issue ITP register', area: '2', owner: 'QM', due: '2026-12-05', status: ['Open', 'warn'] }];
+  withActions.audits[0].actions = [{ ref: 'A1', action: 'Issue ITP register', area: 2, owner: 'QM', due: '2026-12-05', priority: 'Medium', status: ['Open', 'warn'] }];
   withActions.audits[0].findings = [{ area: '2', finding: 'ITP register missing', type: ['Minor', 'warn'] }];
   await upload('audit-record.json', withActions);
   a = (await t.call('/api/audits', { cookie })).body;
   assert.equal(a.versions, 2);
   assert.equal(a.record.audits[0].actions[0].due, '2026-12-05');
   assert.equal(a.record.audits[0].findings.length, 1);
+  assert.equal(a.record.audits[0].actions[0].priority, 'Medium');
 });
 
 test('the uploaded file is kept and listed as an audit record', async () => {
